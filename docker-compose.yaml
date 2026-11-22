@@ -72,6 +72,7 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+        required: false
     restart: unless-stopped
 
   notifications:
@@ -94,6 +95,7 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+        required: false
     restart: unless-stopped
     
   keycloak:
