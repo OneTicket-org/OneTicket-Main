@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Milestone 3 demo: list events (Catalogue) and hold one seat (Inventory & Orders). No auth yet. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OneTicket</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+  li { margin: .3rem 0; }
+  .seats { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+  .seats button { width: 3.5rem; padding: .4rem 0; }
+  .FREE { background: #cfc; } .HELD { background: #fd9; } .SOLD { background: #ccc; }
+  #msg { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>OneTicket</h1>
+<h2>Events</h2>
+<ul id="events"><li>Loading…</li></ul>
+<section id="event" hidden>
+  <h2 id="title"></h2>
+  <p>Click a free seat to hold it.</p>
+  <div class="seats" id="seats"></div>
+</section>
+<p id="msg"></p>
+<script>
+const CATALOGUE = "http://localhost:8081/api/v1";
+const INVENTORY = "http://localhost:8084/api/v1";
+const $ = (id) => document.getElementById(id);
+let current = null;
+
+async function call(url, init) {
+  const res = await fetch(url, init);
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) throw new Error(`${res.status} ${body?.detail ?? body?.title ?? res.statusText}`);
+  return body;
+}
+
+async function loadEvents() {
+  try {
+    const page = await call(`${CATALOGUE}/events?limit=50`);
+    const list = $("events");
+    list.replaceChildren(...page.items.map((e) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "#";
+      a.textContent = `${e.title} (${e.genre}), ${e.venue.name}, ${e.venue.city}, ${e.startsAt}`;
+      a.onclick = (ev) => { ev.preventDefault(); openEvent(e); };
+      li.append(a);
+      return li;
+    }));
+    if (!page.items.length) list.innerHTML = "<li>No events. Run docs/milestones/milestone3/seed.sh.</li>";
+  } catch (e) { $("events").innerHTML = `<li>Cannot load events: ${e.message}</li>`; }
+}
+
+async function openEvent(e) {
+  current = e;
+  $("event").hidden = false;
+  $("title").textContent = e.title;
+  $("msg").textContent = "";
+  await loadSeats();
+}
+
+async function loadSeats() {
+  const seats = [];
+  let cursor = null;
+  try {
+    do {
+      const q = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
+      const page = await call(`${INVENTORY}/events/${current.id}/seats?limit=200${q}`);
+      seats.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+  } catch (err) { $("msg").textContent = `Cannot load seats: ${err.message}`; }
+  $("seats").replaceChildren(...seats.map((s) => {
+    const b = document.createElement("button");
+    b.className = s.state;
+    b.textContent = s.label;
+    b.title = `${s.sector ?? ""} ${s.price.amount} ${s.price.currency} ${s.state}`;
+    b.disabled = s.state !== "FREE";
+    b.onclick = () => hold(s);
+    return b;
+  }));
+}
+
+async function hold(seat) {
+  try {
+    const h = await call(`${INVENTORY}/events/${current.id}/holds`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ seat: seat.label }),
+    });
+    $("msg").textContent = `Seat ${h.seat} held (hold ${h.holdId}) until ${h.expiresAt}.`;
+  } catch (err) { $("msg").textContent = `Hold failed: ${err.message}`; }
+  await loadSeats();
+}
+
+loadEvents();
+</script>
+</body>
+</html>

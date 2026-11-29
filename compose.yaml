@@ -156,13 +156,13 @@ services:
       POSTGRES_PASSWORD: ${TICKETING_DB_PASSWORD:-ticketing}
     volumes: [ticketing-db-data:/var/lib/postgresql]
 
-  # Milestone 3 demo page (webapp/index.html): lists events and holds a seat.
+  # Milestone 3 demo page (docs/milestones/milestone3/webapp/index.html): lists events and holds a seat.
   # Served on 5173, the origin both services allow by default (CORS_ORIGINS).
   webapp:
     image: nginx:1-alpine
     restart: unless-stopped
     volumes:
-      - ./webapp:/usr/share/nginx/html:ro
+      - ./docs/milestones/milestone3/webapp:/usr/share/nginx/html:ro
     ports: ["5173:80"]
 
   # ---------------------------------------------------------- infrastructure

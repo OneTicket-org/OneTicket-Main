@@ -1,0 +1,129 @@
+{
+  "realm": "oneticket",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "customer",
+        "description": "Buys tickets [ARCH-30]"
+      },
+      {
+        "name": "organizer",
+        "description": "Creates events [ARCH-30]"
+      },
+      {
+        "name": "gate-staff",
+        "description": "Validates tickets [ARCH-30]"
+      },
+      {
+        "name": "service",
+        "description": "Service-to-service calls [ARCH-31]"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "oneticket-spa",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "catalogue",
+      "publicClient": false,
+      "secret": "catalogue-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "inventory-orders",
+      "publicClient": false,
+      "secret": "inventory-orders-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "ticketing",
+      "publicClient": false,
+      "secret": "ticketing-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "payments",
+      "publicClient": false,
+      "secret": "payments-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "notifications",
+      "publicClient": false,
+      "secret": "notifications-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-catalogue",
+      "enabled": true,
+      "serviceAccountClientId": "catalogue",
+      "realmRoles": [
+        "service",
+        "default-roles-oneticket"
+      ]
+    },
+    {
+      "username": "service-account-inventory-orders",
+      "enabled": true,
+      "serviceAccountClientId": "inventory-orders",
+      "realmRoles": [
+        "service",
+        "default-roles-oneticket"
+      ]
+    },
+    {
+      "username": "service-account-ticketing",
+      "enabled": true,
+      "serviceAccountClientId": "ticketing",
+      "realmRoles": [
+        "service",
+        "default-roles-oneticket"
+      ]
+    },
+    {
+      "username": "service-account-payments",
+      "enabled": true,
+      "serviceAccountClientId": "payments",
+      "realmRoles": [
+        "service",
+        "default-roles-oneticket"
+      ]
+    },
+    {
+      "username": "service-account-notifications",
+      "enabled": true,
+      "serviceAccountClientId": "notifications",
+      "realmRoles": [
+        "service",
+        "default-roles-oneticket"
+      ]
+    }
+  ]
+}

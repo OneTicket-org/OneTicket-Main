@@ -13,7 +13,7 @@ The whole platform starts with `docker compose up` from a clean clone of this re
 ```sh
 docker compose up -d                                   # whole platform
 docker compose -f compose.yaml -f compose.dev.yaml up --build catalogue   # one service from source
-scripts/seed.sh                                        # demo venues, events and seats (Milestone 3 flow)
+docs/milestones/milestone3/seed.sh                     # demo venues, events and seats (Milestone 3 flow)
 docker compose down -v                                 # stop and wipe all data
 ```
 
@@ -21,7 +21,7 @@ docker compose down -v                                 # stop and wipe all data
 | --- | --- |
 | Catalogue, Payments, Notifications | `localhost:8081`, `:8082`, `:8083` |
 | Inventory & Orders, Ticketing | `localhost:8084`, `:8085` |
-| Demo page: list events, hold a seat (`webapp/index.html`) | <http://localhost:5173> |
+| Demo page: list events, hold a seat (`docs/milestones/milestone3/webapp/index.html`) | <http://localhost:5173> |
 | Keycloak (admin / admin) | <http://localhost:8080> |
 | RabbitMQ UI (oneticket / oneticket) | <http://localhost:15672> |
 | RustFS console | <http://localhost:9001> |
