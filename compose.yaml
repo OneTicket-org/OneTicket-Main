@@ -1,0 +1,255 @@
+# Whole OneTicket platform: `docker compose up` from a clean checkout ([ARCH-10]).
+#
+# Services run from images published to GHCR by each service repository's
+# `publish-image.yml` workflow; versions are pinned below (override with env vars
+# or a `.env` file). To run a service from its submodule source instead, add
+# `-f compose.dev.yaml`. See docs/deployment.md.
+#
+# Every default below is a local development value, never a production secret.
+
+name: oneticket
+
+x-infra-deps: &infra-deps
+  rabbitmq: { condition: service_healthy }
+  redis: { condition: service_healthy }
+  keycloak: { condition: service_healthy }
+
+# One PostgreSQL container per service, owned by that service alone ([ARCH-06],
+# [ARCH-07]). Separate from the service image so replicas stay stateless ([ARCH-17]).
+# No host ports: inspect with `docker compose exec <name>-db psql -U <user>`.
+x-postgres: &postgres
+  image: postgres:18
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+x-spring-env: &spring-env
+  SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-oneticket}
+  SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-oneticket}
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PORT: "6379"
+  # Tokens carry the browser-facing issuer (localhost:8080); keys are fetched over the compose network.
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/oneticket/protocol/openid-connect/certs
+  ONETICKET_KEYCLOAK_ISSUER: http://localhost:${KEYCLOAK_PORT:-8080}/realms/oneticket
+  ONETICKET_KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/oneticket/protocol/openid-connect/token
+
+services:
+  # ---------------------------------------------------------------- services
+
+  catalogue:
+    restart: unless-stopped
+    image: ghcr.io/oneticket-org/oneticket-catalogue:${CATALOGUE_VERSION:-0.1.0}
+    depends_on:
+      <<: *infra-deps
+      catalogue-db: { condition: service_healthy }
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://catalogue-db:5432/catalogue
+      SPRING_DATASOURCE_USERNAME: catalogue
+      SPRING_DATASOURCE_PASSWORD: ${CATALOGUE_DB_PASSWORD:-catalogue}
+      ONETICKET_KEYCLOAK_CLIENT_ID: catalogue
+      ONETICKET_KEYCLOAK_CLIENT_SECRET: ${CATALOGUE_CLIENT_SECRET:-catalogue-secret}
+      CATALOGUE_CORS_ALLOWED_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports: ["8081:8081"]
+
+  catalogue-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: catalogue
+      POSTGRES_USER: catalogue
+      POSTGRES_PASSWORD: ${CATALOGUE_DB_PASSWORD:-catalogue}
+    volumes: [catalogue-db-data:/var/lib/postgresql]
+
+  payments:
+    restart: unless-stopped
+    image: ghcr.io/oneticket-org/oneticket-payments:${PAYMENTS_VERSION:-0.1.0}
+    depends_on:
+      <<: *infra-deps
+      payments-db: { condition: service_healthy }
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://payments-db:5432/payments
+      SPRING_DATASOURCE_USERNAME: payments
+      SPRING_DATASOURCE_PASSWORD: ${PAYMENTS_DB_PASSWORD:-payments}
+      ONETICKET_KEYCLOAK_CLIENT_ID: payments
+      ONETICKET_KEYCLOAK_CLIENT_SECRET: ${PAYMENTS_CLIENT_SECRET:-payments-secret}
+    ports: ["8082:8082"]
+
+  payments-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: payments
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: ${PAYMENTS_DB_PASSWORD:-payments}
+    volumes: [payments-db-data:/var/lib/postgresql]
+
+  notifications:
+    restart: unless-stopped
+    image: ghcr.io/oneticket-org/oneticket-notifications:${NOTIFICATIONS_VERSION:-0.1.0}
+    depends_on:
+      <<: *infra-deps
+      notifications-db: { condition: service_healthy }
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://notifications-db:5432/notifications
+      SPRING_DATASOURCE_USERNAME: notifications
+      SPRING_DATASOURCE_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:-notifications}
+      ONETICKET_KEYCLOAK_CLIENT_ID: notifications
+      ONETICKET_KEYCLOAK_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:-notifications-secret}
+    ports: ["8083:8083"]
+
+  notifications-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: notifications
+      POSTGRES_USER: notifications
+      POSTGRES_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:-notifications}
+    volumes: [notifications-db-data:/var/lib/postgresql]
+
+  # Rust services: only the variables each service reads today (src/config.rs).
+  # Operational values (page size, hold TTL/limit) keep the service defaults ([OPS-26]);
+  # add Keycloak, Redis, RabbitMQ and S3 settings when the services read them.
+  inventory-orders:
+    restart: unless-stopped
+    image: ghcr.io/oneticket-org/oneticket-inventoryorders:${INVENTORY_ORDERS_VERSION:-0.1.0}
+    depends_on:
+      <<: *infra-deps
+      inventory-orders-db: { condition: service_healthy }
+    environment:
+      RUST_LOG: ${RUST_LOG:-info}
+      INVENTORYORDERS_PORT: "8084"
+      DATABASE_URL: postgres://inventory_orders:${INVENTORY_ORDERS_DB_PASSWORD:-inventory_orders}@inventory-orders-db:5432/inventory_orders
+      INVENTORYORDERS_CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports: ["8084:8084"]
+
+  inventory-orders-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: inventory_orders
+      POSTGRES_USER: inventory_orders
+      POSTGRES_PASSWORD: ${INVENTORY_ORDERS_DB_PASSWORD:-inventory_orders}
+    volumes: [inventory-orders-db-data:/var/lib/postgresql]
+
+  ticketing:
+    restart: unless-stopped
+    image: ghcr.io/oneticket-org/oneticket-ticketing:${TICKETING_VERSION:-0.1.0}
+    depends_on:
+      <<: *infra-deps
+      ticketing-db: { condition: service_healthy }
+    environment:
+      RUST_LOG: ${RUST_LOG:-info}
+      TICKETING_PORT: "8085"
+      TICKETING_CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports: ["8085:8085"]
+
+  ticketing-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: ticketing
+      POSTGRES_USER: ticketing
+      POSTGRES_PASSWORD: ${TICKETING_DB_PASSWORD:-ticketing}
+    volumes: [ticketing-db-data:/var/lib/postgresql]
+
+  # Milestone 3 demo page (webapp/index.html): lists events and holds a seat.
+  # Served on 5173, the origin both services allow by default (CORS_ORIGINS).
+  webapp:
+    image: nginx:1-alpine
+    restart: unless-stopped
+    volumes:
+      - ./webapp:/usr/share/nginx/html:ro
+    ports: ["5173:80"]
+
+  # ---------------------------------------------------------- infrastructure
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak}
+      KC_HEALTH_ENABLED: "true"
+      # One issuer for browser and services; back-channel calls may use keycloak:8080.
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8080}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+    ports: ["${KEYCLOAK_PORT:-8080}:8080"]
+    depends_on:
+      keycloak-db: { condition: service_healthy }
+    healthcheck:
+      # The image ships no curl: probe the management port with bash /dev/tcp.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  keycloak-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak}
+    volumes: [keycloak-db-data:/var/lib/postgresql]
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-oneticket}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-oneticket}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # management UI
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible object storage for ticket PDFs and other large payloads ([ARCH-19]).
+  rustfs:
+    image: rustfs/rustfs:latest
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-oneticket}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-oneticket-secret}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - rustfs-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"     # console
+
+volumes:
+  catalogue-db-data:
+  payments-db-data:
+  notifications-db-data:
+  inventory-orders-db-data:
+  ticketing-db-data:
+  keycloak-db-data:
+  rabbitmq-data:
+  rustfs-data:

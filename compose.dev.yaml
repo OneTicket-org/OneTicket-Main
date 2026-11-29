@@ -1,0 +1,24 @@
+# Builds services from their submodule source instead of pulling GHCR images.
+# Requires `git submodule update --init`.
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build            # all services
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build catalogue  # one service from source
+#
+# A service without a Dockerfile yet fails to build: start only the others.
+
+services:
+  catalogue:
+    build: ./services/catalogue
+    image: oneticket-catalogue:dev
+  payments:
+    build: ./services/payments
+    image: oneticket-payments:dev
+  notifications:
+    build: ./services/notifications
+    image: oneticket-notifications:dev
+  inventory-orders:
+    build: ./services/inventory-orders
+    image: oneticket-inventoryorders:dev
+  ticketing:
+    build: ./services/ticketing
+    image: oneticket-ticketing:dev
