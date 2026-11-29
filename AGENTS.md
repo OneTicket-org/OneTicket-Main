@@ -9,6 +9,7 @@
   - [operations.md](docs/constraints/operations.md) — resilience, performance & capacity, observability, configuration. Read for NFR/infra/deployment work.
   - [security.md](docs/constraints/security.md) — authentication. Read for auth work.
   - [code-style.md](docs/constraints/code-style.md) — Kotlin/Spring and Rust/Axum conventions, testing & CI. Read when writing, reviewing or testing code.
+- [docs/deployment.md](docs/deployment.md) — `docker compose` setup, infra config, releasing service images to GHCR. Read for deployment/release work.
 - [docs/glossary.md](docs/glossary.md) — domain terms.
 - [docs/milestones/milestone1/milestone1.md](docs/milestones/milestone1/milestone1.md) — Milestone 1: domain scope, actors, user stories, service decomposition.
 - [docs/milestones/milestone2/data_ownership.md](docs/milestones/milestone2/data_ownership.md) — Milestone 2: which service owns which data.
