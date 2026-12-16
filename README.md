@@ -13,6 +13,7 @@ Each service lives in its own repository, included here as a git submodule under
 | Ticketing            | Rust/Axum     | `services/ticketing`        | [OneTicket-Ticketing](https://github.com/OneTicket-org/OneTicket-Ticketing)             |
 | Payments             | Kotlin/Spring | `services/payments`         | [OneTicket-Payments](https://github.com/OneTicket-org/OneTicket-Payments)               |
 | Notifications        | Kotlin/Spring | `services/notifications`    | [OneTicket-Notifications](https://github.com/OneTicket-org/OneTicket-Notifications)     |
+| Gateway              | Kotlin/Spring | `services/gateway`          | [OneTicket-Gateway](https://github.com/OneTicket-org/OneTicket-Gateway)                 |
 
 Clone with the submodules:
 
