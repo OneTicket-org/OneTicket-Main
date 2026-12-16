@@ -13,3 +13,6 @@
 [submodule "services/notifications"]
 	path = services/notifications
 	url = https://github.com/OneTicket-org/OneTicket-Notifications.git
+[submodule "services/gateway"]
+	path = services/gateway
+	url = https://github.com/OneTicket-org/OneTicket-Gateway.git
