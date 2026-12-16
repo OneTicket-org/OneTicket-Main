@@ -170,3 +170,10 @@ Tags (**MUST**, **SHOULD**, **DOMAIN**, **INFO**, **TODO**): see [README.md](REA
 ### Load tests
 
 - **SHOULD** [STY-88] Blocking-call faults are invisible at low concurrency and are tested under production-level load; avoid closed-loop load generators (coordinated omission); latency targets per [OPS-09]
+- **SHOULD** [STY-96] Load tests can be run with the cache disabled, so the degraded mode ([CCH-04]) is known to be sustainable
+
+### Asynchronous & domain tests
+
+- **SHOULD** [STY-93] Messaging integration tests use a real broker through Testcontainers, never a mock broker; asynchronous assertions wait for a condition with a deadline (Awaitility, a `tokio::time::timeout` loop), never a fixed sleep; handler logic is unit-tested without a broker
+- **SHOULD** [STY-94] Duplicates and out-of-order arrival are tested explicitly (the same event twice yields exactly one ticket; `ticket.issued` before `order.paid` keeps the guard); producers and consumers verify messages against the published schema in CI ([MSG-08])
+- **SHOULD** [STY-95] A property-based test checks that, for any basket, line totals add up exactly to the order total ([CON-17])
