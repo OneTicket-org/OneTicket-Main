@@ -31,7 +31,9 @@
   "clients": [
     {
       "clientId": "oneticket-spa",
+      "enabled": true,
       "publicClient": true,
+      "protocol": "openid-connect",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
@@ -42,47 +44,58 @@
         "+"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
       }
     },
     {
       "clientId": "catalogue",
+      "enabled": true,
       "publicClient": false,
+      "protocol": "openid-connect",
       "secret": "catalogue-secret",
-      "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
     },
     {
       "clientId": "inventory-orders",
+      "enabled": true,
       "publicClient": false,
+      "protocol": "openid-connect",
       "secret": "inventory-orders-secret",
-      "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
     },
     {
       "clientId": "ticketing",
+      "enabled": true,
       "publicClient": false,
+      "protocol": "openid-connect",
       "secret": "ticketing-secret",
-      "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
     },
     {
       "clientId": "payments",
+      "enabled": true,
       "publicClient": false,
+      "protocol": "openid-connect",
       "secret": "payments-secret",
-      "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
     },
     {
       "clientId": "notifications",
+      "enabled": true,
       "publicClient": false,
+      "protocol": "openid-connect",
       "secret": "notifications-secret",
-      "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
     }
   ],
