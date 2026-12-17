@@ -1,15 +1,18 @@
 {
   "realm": "oneticket",
   "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
   "roles": {
     "realm": [
       {
         "name": "customer",
-        "description": "Buys tickets [ARCH-30]"
+        "description": "Browse events, buys tickets, ask for refunds [ARCH-30]"
       },
       {
         "name": "organizer",
-        "description": "Creates events [ARCH-30]"
+        "description": "Creates events and venues, define available seats [ARCH-30]"
       },
       {
         "name": "gate-staff",
@@ -18,6 +21,10 @@
       {
         "name": "service",
         "description": "Service-to-service calls [ARCH-31]"
+      },
+      {
+        "name": "admin",
+        "description": "Platform administration (audited)"
       }
     ]
   },
