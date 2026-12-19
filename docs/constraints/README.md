@@ -18,6 +18,7 @@ Each rule carries a stable ID (`[API-07]`): prefix by file (`ARCH` this file, `B
 
 - **MUST** [ARCH-01] Teams of four students design, implement, operate and document a ticketing platform
 - **DOMAIN** [ARCH-02] The platform serves three kinds of user: organizers, customers and gate staff
+- **TODO** [ARCH-03] Define organizer and gate-staff rules (event creation, pricing)
 - **DOMAIN** [ARCH-30] Each actor maps to one Keycloak role: `customer`, `organizer`, `gate-staff`
 - **DOMAIN** [ARCH-32] Platform administration maps to the Keycloak role `admin`; its actions are audited
 - **MUST** [ARCH-31] Service-to-service calls carry a Keycloak client-credentials token with the `service` role; operations reserved to services require that role, reject end-user tokens, and are not routed by the edge from outside
