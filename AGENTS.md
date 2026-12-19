@@ -7,7 +7,7 @@
   - [service-design.md](docs/constraints/service-design.md) — layering, domain model, ports/adapters, transactions. Read when implementing service internals.
   - [http-api.md](docs/constraints/http-api.md) — URIs, methods/status codes, idempotency, caching, pagination, headers, request parsing. Read when designing/implementing endpoints.
   - [operations.md](docs/constraints/operations.md) — resilience, performance & capacity, observability, configuration. Read for NFR/infra/deployment work.
-  - [security.md](docs/constraints/security.md) — authentication. Read for auth work.
+  - [security.md](docs/constraints/security.md) — authentication, token audience, gateway/BFF and token exchange. Read for auth work.
   - [code-style.md](docs/constraints/code-style.md) — Kotlin/Spring and Rust/Axum conventions, testing & CI. Read when writing, reviewing or testing code.
 - [docs/deployment.md](docs/deployment.md) — `docker compose` setup, infra config, releasing service images to GHCR. Read for deployment/release work.
 - [docs/glossary.md](docs/glossary.md) — domain terms.
