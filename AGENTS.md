@@ -6,8 +6,11 @@
   - [business-rules.md](docs/constraints/business-rules.md) — seat, order, payment, ticket-validation rules. Read for domain/feature work.
   - [service-design.md](docs/constraints/service-design.md) — layering, domain model, ports/adapters, transactions. Read when implementing service internals.
   - [http-api.md](docs/constraints/http-api.md) — URIs, methods/status codes, idempotency, caching, pagination, headers, request parsing. Read when designing/implementing endpoints.
-  - [operations.md](docs/constraints/operations.md) — resilience, performance & capacity, observability, configuration. Read for NFR/infra/deployment work.
-  - [security.md](docs/constraints/security.md) — authentication. Read for auth work.
+  - [operations.md](docs/constraints/operations.md) — resilience, performance & capacity, observability (logs, traces, metrics, probes, SLOs), packaging, CI/CD & release, configuration. Read for NFR/infra/deployment work.
+  - [security.md](docs/constraints/security.md) — authentication, authorisation, identity across services, OWASP API Top 10, hardening. Read for auth/security work.
+  - [messaging.md](docs/constraints/messaging.md) — async integration, RabbitMQ, job table, outbox, idempotent consumers, projections. Read for anything after payment or any background job.
+  - [caching.md](docs/constraints/caching.md) — caching, Redis, seat holds, waiting room, rate limiting. Read for caching/Redis/admission work.
+  - [consistency.md](docs/constraints/consistency.md) — consistency per use case, sagas, PSP operations, webhooks, reconciliation. Read for purchase-flow/payment work.
   - [code-style.md](docs/constraints/code-style.md) — Kotlin/Spring and Rust/Axum conventions, testing & CI. Read when writing, reviewing or testing code.
 - [docs/deployment.md](docs/deployment.md) — `docker compose` setup, infra config, releasing service images to GHCR. Read for deployment/release work.
 - [docs/glossary.md](docs/glossary.md) — domain terms.

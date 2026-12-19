@@ -10,7 +10,7 @@
 | **INFO**   | Useful fact: sizing figures, versions, scope notes                                                                                             |
 | **TODO**   | Open point, still to be defined                                                                                                                |
 
-Each rule carries a stable ID (`[API-07]`): prefix by file (`ARCH` this file, `BIZ`, `SVC`, `API`, `OPS`, `SEC`, `STY`), number unique within the prefix. IDs never change or get reused: new rules take the next free number, removed rules leave a gap, moved rules keep their ID.
+Each rule carries a stable ID (`[API-07]`): prefix by file (`ARCH` this file, `BIZ`, `SVC`, `API`, `OPS`, `SEC`, `STY`, `MSG`, `CCH`, `CON`), number unique within the prefix. IDs never change or get reused: new rules take the next free number, removed rules leave a gap, moved rules keep their ID.
 
 ## Project specifications
 
@@ -62,6 +62,9 @@ Each rule carries a stable ID (`[API-07]`): prefix by file (`ARCH` this file, `B
 - [business-rules.md](business-rules.md) — seat, order, payment and ticket-validation rules
 - [service-design.md](service-design.md) — internal service structure, service layer, transactions
 - [http-api.md](http-api.md) — HTTP API design & contracts, request parsing
-- [operations.md](operations.md) — resilience, performance & capacity, observability, configuration
-- [security.md](security.md) — authentication
+- [operations.md](operations.md) — resilience, performance & capacity, observability (logs, tracing, metrics, SLOs), packaging & delivery, configuration
+- [security.md](security.md) — authentication, authorisation, identity across services, attack surface, hardening
+- [messaging.md](messaging.md) — asynchronous integration, brokers, job table, transactional outbox, idempotent consumers, projections
+- [caching.md](caching.md) — caching, Redis, seat-hold coordination, admission control and rate limiting
+- [consistency.md](consistency.md) — consistency models, sagas, payments (PSP operations, webhooks, reconciliation)
 - [code-style.md](code-style.md) — Kotlin/Spring and Rust/Axum code conventions, testing & CI
