@@ -6,7 +6,7 @@ The whole platform starts with `docker compose up` from a clean clone of this re
 | --- | --- |
 | `compose.yaml` | Services from pinned GHCR images, one PostgreSQL 18 container per service (`<service>-db`, own volume, no host port) ([ARCH-06], [ARCH-07]), plus Keycloak (with `keycloak-db`), RabbitMQ, Redis and RustFS |
 | `compose.dev.yaml` | Override: builds services from `services/*` submodule source instead of pulling images |
-| `infra/keycloak/oneticket-realm.json` | Realm `oneticket`: roles `customer`, `organizer`, `gate-staff` ([ARCH-30]), `admin` ([ARCH-32]), `service` ([ARCH-31]); public client `oneticket-spa`; one confidential client per service with the `service` role ([ARCH-31]) |
+| `infra/keycloak/oneticket-realm.json` | Realm `oneticket`: roles `customer`, `organizer`, `gate-staff` ([ARCH-30]), `admin` ([ARCH-32]), `service` ([ARCH-31]); confidential client `gateway` (BFF, code flow + PKCE, standard token exchange; audience mappers for the services it may exchange for) ([SEC-09], [SEC-10]); one confidential client per service with the `service` role ([ARCH-31]); per-callee client roles granting `aud` ([SEC-11]) |
 
 ## Running
 

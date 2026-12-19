@@ -26,27 +26,94 @@
         "name": "admin",
         "description": "Platform administration (audited)"
       }
-    ]
+    ],
+    "client": {
+      "payments": [
+        {
+          "name": "create-payment",
+          "description": "May call createPayment; Audience Resolve adds aud payments [SEC-11]"
+        }
+      ]
+    }
   },
   "clients": [
     {
-      "clientId": "oneticket-spa",
+      "clientId": "gateway",
+      "name": "API gateway/BFF",
       "enabled": true,
-      "publicClient": true,
+      "publicClient": false,
       "protocol": "openid-connect",
+      "secret": "gateway-secret",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://localhost:5173/*",
-        "http://localhost:3000/*"
-      ],
-      "webOrigins": [
-        "+"
+        "http://localhost:8000/login/oauth2/code/keycloak"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:5173/*"
-      }
+        "post.logout.redirect.uris": "http://localhost:8000/*",
+        "standard.token.exchange.enabled": "true",
+        "backchannel.logout.url": "http://gateway:8000/logout/connect/back-channel/keycloak",
+        "backchannel.logout.session.required": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience-gateway",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "gateway",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience-catalogue",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "catalogue",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience-inventory-orders",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "inventory-orders",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience-ticketing",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "ticketing",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience-payments",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "payments",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
     },
     {
       "clientId": "catalogue",
@@ -116,7 +183,12 @@
       "realmRoles": [
         "service",
         "default-roles-oneticket"
-      ]
+      ],
+      "clientRoles": {
+        "payments": [
+          "create-payment"
+        ]
+      }
     },
     {
       "username": "service-account-ticketing",
