@@ -6,6 +6,7 @@ The whole platform starts with `docker compose up` from a clean clone of this re
 | --- | --- |
 | `compose.yaml` | Services from pinned GHCR images, one PostgreSQL 18 container per service (`<service>-db`, own volume, no host port) ([ARCH-06], [ARCH-07]), plus Keycloak (with `keycloak-db`), RabbitMQ, Redis and RustFS |
 | `compose.dev.yaml` | Override: builds services from `services/*` submodule source instead of pulling images |
+| `.env.example` | Every variable `compose.yaml` reads (secrets, ports, versions) with its development default; copy to `.env` (git-ignored) to override ([SEC-07]) |
 | `infra/keycloak/oneticket-realm.json` | Realm `oneticket`: roles `customer`, `organizer`, `gate-staff` ([ARCH-30]), `admin` ([ARCH-32]), `service` ([ARCH-31]); confidential client `gateway` (BFF, code flow + PKCE, standard token exchange; audience mappers for the services it may exchange for) ([SEC-09], [SEC-10]); one confidential client per service with the `service` role ([ARCH-31]); per-callee client roles granting `aud` ([SEC-11]) |
 
 ## Running
@@ -26,7 +27,7 @@ docker compose down -v                                 # stop and wipe all data
 | RabbitMQ UI (oneticket / oneticket) | <http://localhost:15672> |
 | RustFS console | <http://localhost:9001> |
 
-All credentials are development defaults written in `compose.yaml`; override any of them with environment variables or a `.env` file next to `compose.yaml`. Databases have no host port: use `docker compose exec catalogue-db psql -U catalogue` (users and database names match the service, with `_` for `-`). The Keycloak realm is imported only into an empty database: after changing the realm file, run `docker compose down -v`.
+All credentials are development defaults written in `compose.yaml`; override any of them with environment variables or a `.env` file next to `compose.yaml` (`cp .env.example .env`; `.env` is git-ignored and never committed, [SEC-07]). Keycloak client secrets are read by both Keycloak (substituted into the realm file as `${NAME:default}` on import) and the service using that client, so one variable sets both sides. Databases have no host port: use `docker compose exec catalogue-db psql -U catalogue` (users and database names match the service, with `_` for `-`). The Keycloak realm is imported only into an empty database: after changing the realm file, run `docker compose down -v`.
 
 ## Releasing a service
 

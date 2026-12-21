@@ -43,7 +43,7 @@
       "enabled": true,
       "publicClient": false,
       "protocol": "openid-connect",
-      "secret": "gateway-secret",
+      "secret": "${GATEWAY_CLIENT_SECRET:gateway-secret}",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
@@ -120,7 +120,7 @@
       "enabled": true,
       "publicClient": false,
       "protocol": "openid-connect",
-      "secret": "catalogue-secret",
+      "secret": "${CATALOGUE_CLIENT_SECRET:catalogue-secret}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
@@ -130,7 +130,7 @@
       "enabled": true,
       "publicClient": false,
       "protocol": "openid-connect",
-      "secret": "inventory-orders-secret",
+      "secret": "${INVENTORY_ORDERS_CLIENT_SECRET:inventory-orders-secret}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
@@ -140,7 +140,7 @@
       "enabled": true,
       "publicClient": false,
       "protocol": "openid-connect",
-      "secret": "ticketing-secret",
+      "secret": "${TICKETING_CLIENT_SECRET:ticketing-secret}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
@@ -150,7 +150,7 @@
       "enabled": true,
       "publicClient": false,
       "protocol": "openid-connect",
-      "secret": "payments-secret",
+      "secret": "${PAYMENTS_CLIENT_SECRET:payments-secret}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
@@ -160,7 +160,7 @@
       "enabled": true,
       "publicClient": false,
       "protocol": "openid-connect",
-      "secret": "notifications-secret",
+      "secret": "${NOTIFICATIONS_CLIENT_SECRET:notifications-secret}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
       "directAccessGrantsEnabled": false
