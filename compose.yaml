@@ -2,7 +2,7 @@
 #
 # Services run from images published to GHCR by each service repository's
 # `publish-image.yml` workflow; versions are pinned below (override with env vars
-# or a `.env` file). To run a service from its submodule source instead, add
+# or a `.env` file, see `.env.example`). To run a service from its submodule source instead, add
 # `-f compose.dev.yaml`. See docs/deployment.md.
 #
 # Every default below is a local development value, never a production secret.
@@ -182,6 +182,14 @@ services:
       # One issuer for browser and services; back-channel calls may use keycloak:8080.
       KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8080}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      # Client secrets substituted into the realm file on import ([SEC-07]);
+      # keep them equal to the ones the services use. Changing one needs `docker compose down -v`.
+      GATEWAY_CLIENT_SECRET: ${GATEWAY_CLIENT_SECRET:-gateway-secret}
+      CATALOGUE_CLIENT_SECRET: ${CATALOGUE_CLIENT_SECRET:-catalogue-secret}
+      INVENTORY_ORDERS_CLIENT_SECRET: ${INVENTORY_ORDERS_CLIENT_SECRET:-inventory-orders-secret}
+      TICKETING_CLIENT_SECRET: ${TICKETING_CLIENT_SECRET:-ticketing-secret}
+      PAYMENTS_CLIENT_SECRET: ${PAYMENTS_CLIENT_SECRET:-payments-secret}
+      NOTIFICATIONS_CLIENT_SECRET: ${NOTIFICATIONS_CLIENT_SECRET:-notifications-secret}
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import:ro
     ports: ["${KEYCLOAK_PORT:-8080}:8080"]
