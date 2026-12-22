@@ -1,0 +1,13 @@
+# Builds from the service repositories cloned next to OneTicket-Main instead of the submodules.
+# Use after compose.dev.yaml: -f compose.yaml -f compose.dev.yaml -f compose.siblings.yaml
+services:
+  catalogue:
+    build: ../OneTicket-Catalogue
+  payments:
+    build: ../OneTicket-Payments
+  notifications:
+    build: ../OneTicket-Notifications
+  inventory-orders:
+    build: ../OneTicket-InventoryOrders
+  ticketing:
+    build: ../OneTicket-Ticketing

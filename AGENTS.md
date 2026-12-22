@@ -12,6 +12,7 @@
   - [caching.md](docs/constraints/caching.md) — caching, Redis, seat holds, waiting room, rate limiting. Read for caching/Redis/admission work.
   - [consistency.md](docs/constraints/consistency.md) — consistency per use case, sagas, PSP operations, webhooks, reconciliation. Read for purchase-flow/payment work.
   - [code-style.md](docs/constraints/code-style.md) — Kotlin/Spring and Rust/Axum conventions, testing & CI. Read when writing, reviewing or testing code.
+- [local-development.md](local-development.md) — local setup, running services from sibling repositories or submodules, and common development commands. Read when working on local development.
 - [docs/deployment.md](docs/deployment.md) — `docker compose` setup, infra config, releasing service images to GHCR. Read for deployment/release work.
 - [docs/glossary.md](docs/glossary.md) — domain terms.
 - [docs/milestones/milestone1/milestone1.md](docs/milestones/milestone1/milestone1.md) — Milestone 1: domain scope, actors, user stories, service decomposition.
