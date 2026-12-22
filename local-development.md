@@ -4,23 +4,23 @@ Copy-and-paste commands. They are written for **PowerShell** and run from the `O
 
 ## Names and ports
 
-| Service (`<service>`) | HTTP port | Database (`<db>`) | Local DB port | DB user, password and name | Stack |
-| --- | --- | --- | --- | --- | --- |
-| `catalogue` | 8081 | `catalogue-db` | 5433 | `catalogue` | Kotlin |
-| `payments` | 8082 | `payments-db` | 5434 | `payments` | Kotlin |
-| `notifications` | 8083 | `notifications-db` | 5435 | `notifications` | Kotlin |
-| `inventory-orders` | 8084 | `inventory-orders-db` | 5436 | `inventory_orders` | Rust |
-| `ticketing` | 8085 | `ticketing-db` | 5437 | `ticketing` | Rust |
+| Service (`<service>`) | HTTP port | Database (`<db>`)     | Local DB port | DB user, password and name | Stack  |
+| ----------------------- | --------- | ----------------------- | ------------- | -------------------------- | ------ |
+| `catalogue`           | 8081      | `catalogue-db`        | 5433          | `catalogue`              | Kotlin |
+| `payments`            | 8082      | `payments-db`         | 5434          | `payments`               | Kotlin |
+| `notifications`       | 8083      | `notifications-db`    | 5435          | `notifications`          | Kotlin |
+| `inventory-orders`    | 8084      | `inventory-orders-db` | 5436          | `inventory_orders`       | Rust   |
+| `ticketing`           | 8085      | `ticketing-db`        | 5437          | `ticketing`              | Rust   |
 
-Passwords are the development defaults; a `.env` file can override them. Gateway and Frontend are not in `compose.yaml` yet. The demo page is at <http://localhost:5173>.
+Passwords are the development defaults; a `.env` file can override them. Gateway and Frontend are not in `compose.yaml` yet. The demo page is at [http://localhost:5173](http://localhost:5173).
 
 ## Compose files
 
-| File | Effect |
-| --- | --- |
-| `compose.yaml` | **Published** GHCR images at the pinned versions. Does not contain your local code. No database ports |
-| `compose.dev.yaml` | Builds the services from `services/*` (submodules) and publishes the databases on `127.0.0.1` |
-| `compose.siblings.yaml` | Builds from the repositories cloned **next to** `OneTicket-Main` instead |
+| File                      | Effect                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `compose.yaml`          | **Published** GHCR images at the pinned versions. Does not contain your local code. No database ports |
+| `compose.dev.yaml`      | Builds the services from `services/*` (submodules) and publishes the databases on `127.0.0.1`           |
+| `compose.siblings.yaml` | Builds from the repositories cloned **next to** `OneTicket-Main` instead                            |
 
 ### Choose once per terminal
 
@@ -163,7 +163,7 @@ $env:SERVER_PORT = "8083"
 #### Inventory & Orders
 
 ```powershell
-$env:DATABASE_URL = "postgres://inventory_orders:inventory_orders@localhost:5436/inventory_orders"
+$env:DATABASE_URL = "postgres://inventory_orders:inventory_orders@127.0.0.1:5436/inventory_orders"
 $env:INVENTORYORDERS_PORT = "8084"
 $env:INVENTORYORDERS_CORS_ORIGINS = "http://localhost:5173"
 cargo run
@@ -172,6 +172,7 @@ cargo run
 #### Ticketing
 
 ```powershell
+$env:DATABASE_URL="postgres://ticketing:ticketing@127.0.0.1:5437/ticketing"
 $env:TICKETING_PORT = "8085"
 $env:TICKETING_CORS_ORIGINS = "http://localhost:5173"
 cargo run
@@ -297,14 +298,14 @@ docker compose up -d
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
+| Symptom                                             | Likely cause                                                          | Fix                                                                                   |
+| --------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | `Connection refused` to the database from the IDE | Database not started, `compose.dev.yaml` not included, or wrong URL | `docker compose ps`; check `$env:SPRING_DATASOURCE_URL` and the port in the table |
-| `port is already allocated` or port in use | The container and the IDE process use the same port | `docker compose stop <service>` |
-| `password authentication failed` | The volume was created with a different password | Wipe that database |
-| Migration error after switching branch or version | The database holds a schema from other code | Wipe that database |
-| Changes are not visible | `--build` missing, or the build uses the other copy of the code | Run `docker compose config` and check `context:` |
-| `pull access denied` or image not found | Version not published, or private package | Build from local code, see [deployment.md](docs/deployment.md) |
+| `port is already allocated` or port in use        | The container and the IDE process use the same port                   | `docker compose stop <service>`                                                     |
+| `password authentication failed`                  | The volume was created with a different password                      | Wipe that database                                                                    |
+| Migration error after switching branch or version   | The database holds a schema from other code                           | Wipe that database                                                                    |
+| Changes are not visible                             | `--build` missing, or the build uses the other copy of the code     | Run `docker compose config` and check `context:`                                  |
+| `pull access denied` or image not found           | Version not published, or private package                             | Build from local code, see [deployment.md](docs/deployment.md)                         |
 
 ## Tests
 
