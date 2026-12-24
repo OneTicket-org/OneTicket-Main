@@ -41,6 +41,21 @@ x-spring-env: &spring-env
 
 services:
   # ---------------------------------------------------------------- services
+  gateway:
+    build: ./services/gateway
+    restart: unless-stopped
+    depends_on:
+      keycloak: { condition: service_healthy }
+      catalogue: { condition: service_started }
+    environment:
+      KEYCLOAK_GATEWAY_CLIENT_SECRET: ${GATEWAY_CLIENT_SECRET:-gateway-secret}
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/oneticket
+      CATALOGUE_URL: http://catalogue:8081
+      PAYMENTS_URL: http://payments:8082
+      INVENTORY_ORDERS_URL: http://inventory-orders:8084
+      TICKETING_URL: http://ticketing:8085
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: DEBUG
+    ports: [ "8000:8084" ]
 
   catalogue:
     restart: unless-stopped

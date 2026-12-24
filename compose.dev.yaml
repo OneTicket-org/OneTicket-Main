@@ -22,3 +22,9 @@ services:
   ticketing:
     build: ./services/ticketing
     image: oneticket-ticketing:dev
+  gateway:
+    build:
+      context: ./services/gateway
+      dockerfile: Dockerfile
+    depends_on:
+      - keycloak
