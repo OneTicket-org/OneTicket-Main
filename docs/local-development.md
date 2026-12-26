@@ -1,6 +1,6 @@
 # Local development
 
-Copy-and-paste commands for **PowerShell** and **Bash** (Linux, macOS, Git Bash), run from the `OneTicket-Main` folder unless stated otherwise. Where the two shells differ there is one block for each; a block labelled `sh` works unchanged in both. Image releases are described in [deployment.md](docs/deployment.md).
+Copy-and-paste commands for **PowerShell** and **Bash** (Linux, macOS, Git Bash), run from the `OneTicket-Main` folder unless stated otherwise. Where the two shells differ there is one block for each; a block labelled `sh` works unchanged in both. Image releases are described in [deployment.md](deployment.md).
 
 ## Names and ports
 
