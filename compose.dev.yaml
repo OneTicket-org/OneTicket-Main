@@ -5,6 +5,9 @@
 #   docker compose -f compose.yaml -f compose.dev.yaml up --build catalogue  # one service from source
 #
 # A service without a Dockerfile yet fails to build: start only the others.
+#
+# The databases are published on 127.0.0.1 only, one port each, so that a service
+# run from the IDE can reach its own database. See docs/local-development.md.
 
 services:
   catalogue:
@@ -22,3 +25,18 @@ services:
   ticketing:
     build: ./services/ticketing
     image: oneticket-ticketing:dev
+
+  catalogue-db:
+    ports: ["127.0.0.1:5433:5432"]
+
+  payments-db:
+    ports: ["127.0.0.1:5434:5432"]
+
+  notifications-db:
+    ports: ["127.0.0.1:5435:5432"]
+
+  inventory-orders-db:
+    ports: ["127.0.0.1:5436:5432"]
+
+  ticketing-db:
+    ports: ["127.0.0.1:5437:5432"]
